@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111a">
+  <title>CodeQuest — Previous Version 1 Prototype</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10111a;
+      --panel: #191a26;
+      --panel-2: #20212f;
+      --line: #2c2d3b;
+      --muted: #9899aa;
+      --text: #f6f5fb;
+      --purple: #a58bff;
+      --purple-dark: #7859e8;
+      --mint: #73e3c0;
+      --red: #ff7a8c;
+      --yellow: #ffd479;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 80% 0%, rgba(123, 91, 220, .13), transparent 36rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1160px; margin: 0 auto; padding: 22px 28px 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 42px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: -.045em; font-size: 21px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px;
+      background: linear-gradient(145deg, #b59cff, #7453e4); color: #151222;
+      box-shadow: 0 8px 25px #8265eb40; font-size: 20px;
+    }
+    .brand span em { color: var(--purple); font-style: normal; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button, .profile {
+      border: 1px solid var(--line); background: #191a25; min-height: 42px; border-radius: 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 13px;
+      color: #d4d2df; cursor: pointer;
+    }
+    .icon-button:hover, .profile:hover { border-color: #555168; background: #20212e; }
+    .avatar {
+      display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px;
+      color: #1b1630; background: var(--yellow); font-weight: 850; font-size: 13px;
+    }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 25px; align-items: start; }
+    .eyebrow { color: var(--purple); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 850; }
+    h1 { font-size: clamp(35px, 5vw, 52px); letter-spacing: -.055em; line-height: 1.07; margin: 10px 0 12px; }
+    .intro { color: #aaaab9; font-size: 16px; max-width: 630px; margin: 0; }
+    .intro strong { color: #dad8e5; font-weight: 650; }
+    .hero { margin-bottom: 27px; }
+    .game-card, .side-card { border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(150deg, #1b1c29, #181923); }
+    .game-card { padding: 25px; box-shadow: 0 22px 70px #0002; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    .section-title { font-size: 14px; font-weight: 760; margin: 0; }
+    .subtle { color: var(--muted); font-size: 12px; }
+    .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .category {
+      border: 1px solid #30313f; border-radius: 13px; background: #1d1e2b; min-height: 73px;
+      padding: 12px 13px; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+      transition: .16s ease;
+    }
+    .category:hover { transform: translateY(-1px); border-color: #5d527d; }
+    .category.selected { background: #29243b; border-color: #9476fa; box-shadow: inset 0 0 0 1px #9476fa45; }
+    .cat-icon { font-size: 20px; width: 27px; text-align: center; }
+    .cat-name { font-size: 12px; font-weight: 720; display: block; white-space: nowrap; }
+    .cat-count { color: #9090a3; font-size: 11px; display: block; margin-top: 2px; }
+    .setup-row { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-top: 21px; }
+    .count-label { display: block; color: #b0afbd; font-size: 12px; margin-bottom: 7px; }
+    .count-options { display: flex; border: 1px solid var(--line); background: #14151e; border-radius: 10px; padding: 3px; gap: 2px; }
+    .count-option { border: 0; background: transparent; color: #a8a7b5; padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; }
+    .count-option.active { background: #39314f; color: #eee9ff; }
+    .primary, .secondary {
+      border: 0; border-radius: 12px; min-height: 45px; padding: 0 20px; font-weight: 790;
+      cursor: pointer; transition: .15s ease;
+    }
+    .primary { background: linear-gradient(120deg, #aa91ff, #9275f7); color: #181326; box-shadow: 0 8px 22px #896de633; }
+    .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+    .secondary { background: #272836; border: 1px solid #393a49; color: #e1dfeb; }
+    .secondary:hover { background: #303140; }
+    .side-column { display: grid; gap: 15px; padding-top: 2px; }
+    .side-card { padding: 18px; }
+    .side-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .side-heading h2 { font-size: 13px; margin: 0; }
+    .tiny-link { color: var(--purple); border: 0; background: none; font-size: 11px; cursor: pointer; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: #20212d; border-radius: 12px; padding: 13px; }
+    .stat strong { display: block; font-size: 22px; letter-spacing: -.03em; }
+    .stat span { font-size: 10px; color: #a4a3b2; }
+    .daily { display: flex; align-items: center; gap: 12px; }
+    .daily-icon { display: grid; place-items: center; flex: 0 0 41px; height: 41px; border-radius: 13px; background: #332d22; font-size: 19px; }
+    .daily p { margin: 0; font-size: 12px; color: #c7c5d2; }
+    .daily small { color: #9392a1; font-size: 10px; }
+    .score-note { display: flex; gap: 9px; align-items: start; color: #a7a6b4; font-size: 11px; line-height: 1.55; }
+    .score-note b { color: var(--mint); }
+    .score-note .sparkle { color: var(--yellow); font-size: 15px; }
+    .footer { color: #737484; font-size: 10px; text-align: center; margin-top: 23px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .play-wrap { max-width: 790px; margin: 0 auto; }
+    .play-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .back-button { border: 0; background: none; color: #aaa9b8; padding: 7px 0; cursor: pointer; font-size: 12px; }
+    .back-button:hover { color: white; }
+    .playing-stats { display: flex; gap: 8px; }
+    .pill { border: 1px solid #333440; background: #1b1c28; border-radius: 99px; padding: 6px 11px; font-size: 11px; color: #d0cedb; }
+    .pill strong { color: white; margin-left: 4px; }
+    .progress-row { display: flex; align-items: center; gap: 12px; margin: 0 0 19px; }
+    .progress-track { height: 6px; border-radius: 99px; background: #292a37; overflow: hidden; flex: 1; }
+    .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, #8a6bea, #b6a0ff); border-radius: 99px; transition: width .3s; }
+    .progress-label { color: #a09fad; font-size: 11px; min-width: 64px; text-align: right; }
+    .question-card { padding: clamp(20px, 4vw, 34px); }
+    .question-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+    .question-category { display: inline-flex; align-items: center; gap: 7px; color: #c1b3ff; font-size: 11px; font-weight: 750; }
+    .question-id { color: #777887; font-size: 10px; }
+    .question-text { font-size: clamp(21px, 4vw, 29px); line-height: 1.35; letter-spacing: -.025em; margin: 0 0 24px; }
+    .answer-label { display: block; color: #b3b2c0; font-size: 11px; font-weight: 650; margin-bottom: 8px; }
+    .answer-row { display: flex; gap: 9px; }
+    .answer-input {
+      min-width: 0; flex: 1; min-height: 49px; border: 1px solid #414151; border-radius: 11px;
+      outline: none; padding: 0 14px; background: #12131c; color: white; font-size: 14px;
+    }
+    .answer-input:focus { border-color: #a18aff; box-shadow: 0 0 0 3px #a18aff25; }
+    .answer-input::placeholder { color: #696a79; }
+    .answer-input:disabled { opacity: .75; }
+    .answer-row .primary { min-height: 49px; padding: 0 19px; }
+    .hint-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+    .hint-button { border: 0; background: none; padding: 4px 0; color: #b7a5ff; cursor: pointer; font-size: 11px; }
+    .hint-button:hover { color: white; }
+    .hint-text { color: #a09fad; font-size: 11px; }
+    .feedback { display: none; margin-top: 18px; border-radius: 12px; padding: 15px; background: #192e2a; border: 1px solid #2b6254; }
+    .feedback.show { display: block; }
+    .feedback.incorrect { background: #302126; border-color: #70404b; }
+    .feedback-title { font-weight: 800; color: var(--mint); font-size: 13px; }
+    .feedback.incorrect .feedback-title { color: #ff9eaa; }
+    .feedback-detail { color: #d0d0d9; font-size: 12px; margin-top: 4px; }
+    .feedback-explanation { color: #aaaab8; font-size: 11px; margin-top: 7px; }
+    .next-row { display: flex; justify-content: end; margin-top: 13px; }
+    .complete { text-align: center; padding: 42px 26px; }
+    .complete-icon { font-size: 48px; margin-bottom: 9px; }
+    .complete h2 { font-size: 32px; margin: 0 0 5px; letter-spacing: -.04em; }
+    .complete p { color: #aaaab9; margin: 0 auto 22px; }
+    .final-score { display: inline-flex; flex-direction: column; padding: 15px 35px; background: #242231; border: 1px solid #423b5d; border-radius: 15px; margin-bottom: 22px; }
+    .final-score strong { font-size: 31px; color: var(--purple); }
+    .final-score span { font-size: 10px; color: #aaa7b8; text-transform: uppercase; letter-spacing: .1em; }
+    .complete-actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+    .history-empty { color: #9493a2; font-size: 11px; line-height: 1.6; }
+    .history-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .history-list li { font-size: 11px; display: flex; justify-content: space-between; gap: 8px; color: #c4c2cf; }
+    .history-list span:last-child { color: var(--mint); font-weight: 750; white-space: nowrap; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; padding: 10px 15px; border: 1px solid #49445f; border-radius: 10px; color: #eeeaff; background: #242133; font-size: 12px; transition: .2s; z-index: 5; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 820px) {
+      .shell { padding: 18px 20px 36px; }
+      .layout { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .side-card:last-child { grid-column: 1 / -1; }
+      .topbar { margin-bottom: 34px; }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 14px 14px 30px; }
+      .topbar { margin-bottom: 29px; }
+      .brand { font-size: 18px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .profile { padding: 0 8px; }
+      .profile-label { display: none; }
+      .game-card { padding: 17px; }
+      .category-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+      .category { padding: 10px 9px; gap: 7px; min-height: 68px; }
+      .cat-icon { width: 22px; font-size: 17px; }
+      .cat-name { font-size: 10px; }
+      .setup-row { align-items: stretch; flex-direction: column; }
+      .setup-row .primary { width: 100%; }
+      .side-column { grid-template-columns: 1fr; }
+      .side-card:last-child { grid-column: auto; }
+      .question-card { padding: 19px; }
+      .answer-row { flex-direction: column; }
+      .answer-row .primary { width: 100%; }
+      .hint-row { align-items: start; }
+      .playing-stats { gap: 5px; }
+      .pill { padding: 5px 8px; font-size: 10px; }
+      .question-text { margin-bottom: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand" aria-label="CodeQuest home">
+        <div class="brand-mark" aria-hidden="true">&lt;/&gt;</div>
+        <span>code<em>quest</em></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="howButton" type="button" aria-label="How to play">ⓘ <span class="profile-label">How to play</span></button>
+        <div class="profile" title="Your progress is saved on this device">
+          <span class="avatar" aria-hidden="true">C</span><span class="profile-label">Your progress</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView">
+        <div class="layout">
+          <div>
+            <div class="hero">
+              <div class="eyebrow">The quick-thinking coding quiz</div>
+              <h1>Think fast.<br>Code smarter.</h1>
+              <p class="intro">A little challenge for your big brain. Pick a topic, type your answer, and <strong>keep your streak alive.</strong></p>
+            </div>
+            <section class="game-card" aria-labelledby="categoryTitle">
+              <div class="section-head">
+                <h2 class="section-title" id="categoryTitle">Choose your topics</h2>
+                <span class="subtle" id="questionPoolCount">0 questions</span>
+              </div>
+              <div class="category-grid" id="categoryGrid" role="group" aria-label="Quiz categories"></div>
+              <div class="setup-row">
+                <div>
+                  <span class="count-label">Questions per round</span>
+                  <div class="count-options" role="group" aria-label="Questions per round">
+                    <button type="button" class="count-option" data-count="10" aria-pressed="false">10</button>
+                    <button type="button" class="count-option active" data-count="15" aria-pressed="true">15</button>
+                    <button type="button" class="count-option" data-count="20" aria-pressed="false">20</button>
+                  </div>
+                </div>
+                <button type="button" class="primary" id="startButton">Start a round <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+            <div class="footer">Free to play · No account needed · Progress stays on this device</div>
+          </div>
+          <aside class="side-column" aria-label="Your game stats">
+            <section class="side-card">
+              <div class="side-heading"><h2>Your stats</h2><span class="subtle">All time</span></div>
+              <div class="stats">
+                <div class="stat"><strong id="statBest">0</strong><span>Best score</span></div>
+                <div class="stat"><strong id="statPlayed">0</strong><span>Rounds played</span></div>
+                <div class="stat"><strong id="statCorrect">0</strong><span>Correct answers</span></div>
+                <div class="stat"><strong id="statStreak">0</strong><span>Best streak</span></div>
+              </div>
+            </section>
+            <section class="side-card">
+              <div class="side-heading"><h2>Today's challenge</h2><span aria-hidden="true">✦</span></div>
+              <div class="daily">
+                <div class="daily-icon" aria-hidden="true">⚡</div>
+                <p>15 mixed questions<br><small>Same challenge, every day</small></p>
+              </div>
+            </section>
+            <section class="side-card">
+              <div class="side-heading"><h2>How scoring works</h2></div>
+              <div class="score-note"><span class="sparkle" aria-hidden="true">✦</span><span><b>100 points</b> for a correct answer, plus <b>25 bonus</b> for each answer in a streak (up to 100). Hints halve the points. Skips score zero.</span></div>
+            </section>
+            <section class="side-card" id="historyCard">
+              <div class="side-heading"><h2>Recent rounds</h2><button type="button" class="tiny-link" id="clearHistory">Clear</button></div>
+              <div id="historyContent"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="playView" aria-live="polite">
+        <div class="play-wrap">
+          <div class="play-top">
+            <button class="back-button" type="button" id="quitButton">← Exit round</button>
+            <div class="playing-stats">
+              <div class="pill">Score <strong id="liveScore">0</strong></div>
+              <div class="pill">Streak <strong id="liveStreak">0</strong> 🔥</div>
+            </div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-track" role="progressbar" id="progressTrack" aria-label="Round progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="progress-label" id="progressLabel">1 / 15</div>
+          </div>
+          <div class="game-card question-card" id="questionCard">
+            <div class="question-meta">
+              <div class="question-category"><span id="questionIcon"></span><span id="questionCategory"></span></div>
+              <div class="question-id" id="questionNumber">QUESTION 01</div>
+            </div>
+            <h2 class="question-text" id="questionText"></h2>
+            <form id="answerForm">
+              <label class="answer-label" for="answerInput">Type your answer</label>
+              <div class="answer-row">
+                <input class="answer-input" id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer..." aria-describedby="answerHelp">
+                <button class="primary" id="submitButton" type="submit">Check answer</button>
+              </div>
+            </form>
+            <div class="hint-row">
+              <button class="hint-button" type="button" id="hintButton">💡 Reveal a hint <span>(half points)</span></button>
+              <span class="hint-text" id="hintText" aria-live="polite"></span>
+              <button class="hint-button" type="button" id="skipButton">Skip question →</button>
+            </div>
+            <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+            <div class="next-row" id="nextRow" hidden>
+              <button class="secondary" type="button" id="nextButton">Next question →</button>
+            </div>
+            <div class="sr-only" id="answerHelp">Answers are not case-sensitive. Small spelling mistakes are accepted.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="completeView">
+        <div class="play-wrap game-card complete">
+          <div class="complete-icon" id="completeIcon" aria-hidden="true">🏆</div>
+          <div class="eyebrow">Round complete</div>
+          <h2 id="completeTitle">Nice work!</h2>
+          <p id="completeText"></p>
+          <div class="final-score"><strong id="finalScore">0</strong><span>points</span></div>
+          <div class="complete-actions">
+            <button class="primary" type="button" id="playAgainButton">Play again ↻</button>
+            <button class="secondary" type="button" id="homeButton">Back to topics</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+    const categories = [
+      { id: "python", label: "Python", icon: "🐍" },
+      { id: "javascript", label: "JavaScript & Web", icon: "🌐" },
+      { id: "java", label: "Java", icon: "☕" },
+      { id: "cpp", label: "C++", icon: "⚙️" },
+      { id: "terminal", label: "Terminal", icon: "⌨️" },
+      { id: "computers", label: "Computer Basics", icon: "💻" },
+      { id: "cs", label: "CS Concepts", icon: "🧠" },
+      { id: "safety", label: "Digital Safety", icon: "🔐" }
+    ];
+    // Each question is self-contained so the game works without a network connection.
+    const questions = [
+      { c:"python",q:"Which keyword starts a function definition in Python?",a:["def"],h:"It is a short, three-letter keyword.",e:"Use `def` followed by the function name and parentheses." },
+      { c:"python",q:"What data type is the value True in Python?",a:["bool","boolean"],h:"Its name is a shortened form of 'Boolean'.",e:"`True` and `False` are values of type `bool`." },
+      { c:"python",q:"Which Python collection stores unique values?",a:["set","a set"],h:"It shares its name with a mathematical collection.",e:"A `set` contains unique, unordered elements." },
+      { c:"python",q:"What does len([4, 8, 12]) return?",a:["3","three"],h:"Count the items in the list.",e:"The list has three items, so `len` returns 3." },
+      { c:"python",q:"Which symbol begins a comment in Python?",a:["#","hash","pound sign"],h:"It is often called a hash or number sign.",e:"Python ignores text following `#` on a line." },
+      { c:"python",q:"What is the result of 7 // 2 in Python?",a:["3","3.0"],h:"This is floor division.",e:"`//` divides and rounds down to the nearest whole number." },
+      { c:"python",q:"Which keyword is used to loop over each item in a sequence?",a:["for"],h:"It is commonly followed by 'in'.",e:"A `for` loop iterates over items, such as `for item in items`." },
+      { c:"python",q:"What does the list method append do?",a:["adds an item to the end of a list","add an item to the end of a list","add to the end","adds to the end"],h:"It changes the list by putting one item at the back.",e:"`my_list.append(item)` adds one item to the end of the list." },
+      { c:"python",q:"Which value represents 'no value' in Python?",a:["none"],h:"It is a four-letter keyword.",e:"Python uses the singleton value `None` to represent the absence of a value." },
+      { c:"python",q:"How do you start a block of code after an if statement in Python?",a:[":","colon"],h:"A punctuation mark at the end of the line.",e:"Python uses a colon, then indentation, to mark a code block." },
+      { c:"python",q:"What does the expression 'py' in 'python'[0:2] produce?",a:["py","'py'","\"py\""],h:"A slice includes the start index and stops before the end index.",e:"The slice from index 0 to 2 includes the first two characters: `py`." },
+      { c:"python",q:"Which built-in function displays text in a Python program?",a:["print","print()"],h:"It has the same name as putting words on paper.",e:"Call `print()` to display a value or message." },
+      { c:"python",q:"What does `import math` do?",a:["imports the math module","loads the math module","makes the math module available","imports math"],h:"It makes a standard library toolbox available.",e:"`import math` lets your program use functions and constants from the `math` module." },
+      { c:"python",q:"Which brackets create a Python dictionary literal?",a:["{}","curly braces","braces"],h:"They look like a left and right curly shape.",e:"Dictionaries use curly braces to hold key-value pairs, for example `{'a': 1}`." },
+      { c:"python",q:"What is the result of bool(0) in Python?",a:["false"],h:"Zero is treated as a false-like value.",e:"`bool(0)` evaluates to `False`." },
+
+      { c:"javascript",q:"Which keyword declares a block-scoped variable that can be reassigned?",a:["let"],h:"It has three letters and is not `const`.",e:"Use `let` for a block-scoped variable whose value may change." },
+      { c:"javascript",q:"What does JSON stand for?",a:["javascript object notation","java script object notation"],h:"The first word is a popular web programming language.",e:"JSON means JavaScript Object Notation, a text format for data." },
+      { c:"javascript",q:"Which HTML element creates a hyperlink?",a:["a","<a>","anchor","the a element"],h:"It is the first letter of 'anchor'.",e:"The `<a>` element creates a link; its `href` attribute gives the destination." },
+      { c:"javascript",q:"What does CSS primarily control on a web page?",a:["style","presentation","appearance","styling","the style and layout"],h:"Think colors, spacing, and layout.",e:"CSS styles a page's presentation, including colors, fonts, and layout." },
+      { c:"javascript",q:"Which JavaScript value means a variable has not been assigned a value?",a:["undefined"],h:"It is a word that means 'not defined'.",e:"A declared variable with no assigned value evaluates to `undefined`." },
+      { c:"javascript",q:"What does `===` check in JavaScript?",a:["strict equality","value and type equality","whether values and types are equal"],h:"It compares more than just the converted values.",e:"Strict equality checks that both value and type match, without type coercion." },
+      { c:"javascript",q:"Which browser API selects an element by its id?",a:["document.getelementbyid","getelementbyid","document.getelementbyid()"],h:"Start with `document.` and use the words 'get element by id'.",e:"`document.getElementById('name')` returns the element with that id." },
+      { c:"javascript",q:"What keyword pauses an async function until a Promise settles?",a:["await"],h:"It is paired with the `async` keyword.",e:"`await` pauses execution in an async function until the Promise settles." },
+      { c:"javascript",q:"Which HTML attribute provides alternative text for an image?",a:["alt","alt attribute"],h:"It is a short, three-letter attribute.",e:"The `alt` attribute describes an image for screen readers and when it cannot load." },
+      { c:"javascript",q:"What does the CSS selector `.card` select?",a:["elements with the class card","elements with class card","the card class","class card"],h:"In CSS, a dot selects a class.",e:"A dot followed by a name selects elements with that class." },
+      { c:"javascript",q:"Which method adds an item to the end of a JavaScript array?",a:["push","push()","array.push"],h:"It suggests pushing something onto a stack.",e:"Call `array.push(item)` to add an item to the end." },
+      { c:"javascript",q:"In HTML, what does the `href` attribute specify on a link?",a:["the link destination","destination","url","the url","the destination url"],h:"It answers 'where does this link go?'.",e:"`href` gives the URL or destination for a link." },
+      { c:"javascript",q:"What does DOM stand for?",a:["document object model"],h:"It describes the document as objects a script can interact with.",e:"DOM stands for Document Object Model, the browser's structured representation of a page." },
+      { c:"javascript",q:"Which CSS property changes the text color?",a:["color"],h:"It is named for the thing it changes.",e:"Use the CSS `color` property to set text color." },
+
+      { c:"java",q:"Which Java keyword creates a new object?",a:["new"],h:"It means something has just been created.",e:"Use `new` with a constructor, for example `new Scanner(...)`." },
+      { c:"java",q:"What is the Java entry-point method commonly named?",a:["main","main()"],h:"It is a four-letter word used in `public static void ...`.",e:"Java applications commonly start from `public static void main(String[] args)`." },
+      { c:"java",q:"Which primitive Java type stores true or false?",a:["boolean"],h:"The type is named after George Boole's logic.",e:"Java's `boolean` type holds `true` or `false`." },
+      { c:"java",q:"Which keyword makes a Java variable a constant after initialization?",a:["final"],h:"It means no changes after the last step.",e:"A `final` variable can only be assigned once." },
+      { c:"java",q:"What does JVM stand for?",a:["java virtual machine"],h:"It runs compiled Java bytecode.",e:"JVM means Java Virtual Machine." },
+      { c:"java",q:"Which access modifier allows access from anywhere?",a:["public"],h:"It means open or available to everyone.",e:"The `public` access modifier makes a member accessible from other classes, subject to class visibility." },
+      { c:"java",q:"What is the usual Java type for a whole number like 42?",a:["int","integer"],h:"It is a short form of 'integer'.",e:"`int` is Java's common 32-bit primitive integer type." },
+      { c:"java",q:"Which keyword is used to inherit from a class in Java?",a:["extends"],h:"A child class does this to a parent class.",e:"A Java class uses `extends` to inherit from another class." },
+      { c:"java",q:"What does `ArrayList` provide?",a:["a resizable array","a growable array","a dynamic array","a list that can grow"],h:"Unlike a fixed-size array, it can grow as items are added.",e:"`ArrayList` is a resizable list implementation in Java's collections framework." },
+      { c:"java",q:"Which Java keyword handles an exception?",a:["catch"],h:"It follows a `try` block.",e:"A `catch` block handles an exception thrown by the corresponding `try` block." },
+      { c:"java",q:"What is the file extension for Java source code?",a:[".java","java"],h:"It is a dot followed by the language name.",e:"Java source files use the `.java` extension." },
+      { c:"java",q:"Which keyword refers to the current object in Java?",a:["this"],h:"It means 'this instance'.",e:"`this` refers to the current object." },
+
+      { c:"cpp",q:"Which C++ stream is commonly used to print to the console?",a:["cout","std::cout"],h:"It begins with 'c' for character and is used with `<<`.",e:"`std::cout` writes output to the standard output stream." },
+      { c:"cpp",q:"Which header provides `std::vector`?",a:["vector","<vector>","the vector header","vector header"],h:"The header has the same name as the container.",e:"Include `<vector>` to use `std::vector`." },
+      { c:"cpp",q:"What does `nullptr` represent in modern C++?",a:["a null pointer","null pointer","no pointer","a pointer to nothing"],h:"It represents the absence of an object address.",e:"`nullptr` is the type-safe null pointer literal in modern C++." },
+      { c:"cpp",q:"Which operator accesses a member through a pointer?",a:["->","arrow operator","the arrow operator"],h:"It looks like a dash followed by a greater-than sign.",e:"Use `->` to access a member through a pointer, as in `ptr->name`." },
+      { c:"cpp",q:"What does `#include` do in C++?",a:["includes a header","includes a header file","brings in a header file","preprocessor include"],h:"It is a directive processed before compilation.",e:"`#include` asks the preprocessor to include a header's contents." },
+      { c:"cpp",q:"Which C++ keyword declares a class?",a:["class"],h:"It is also the name for a blueprint of objects.",e:"Use `class` to define a class type." },
+      { c:"cpp",q:"What is the usual type returned by `sizeof`?",a:["size_t","std::size_t"],h:"It is an unsigned type suitable for sizes.",e:"`sizeof` yields a value of type `std::size_t`." },
+      { c:"cpp",q:"What does RAII stand for?",a:["resource acquisition is initialization"],h:"It connects owning a resource to object lifetime.",e:"RAII stands for Resource Acquisition Is Initialization." },
+      { c:"cpp",q:"Which keyword can prevent a function from being overridden in a derived class?",a:["final"],h:"It means the function is at its last version.",e:"Marking a virtual function `final` prevents further overriding." },
+      { c:"cpp",q:"Which standard library type represents an optional value?",a:["optional","std::optional"],h:"It represents a value that may or may not be present.",e:"`std::optional<T>` holds either a `T` value or no value." },
+      { c:"cpp",q:"What is the C++ source file extension commonly used on Windows?",a:[".cpp","cpp"],h:"It is a dot followed by two letters for 'C plus plus'.",e:"`.cpp` is a common C++ source file extension." },
+      { c:"cpp",q:"Which loop checks its condition before every iteration?",a:["while loop","while"],h:"Its keyword is also a common English word for 'during the time that'.",e:"A `while` loop checks its condition before each iteration." },
+
+      { c:"terminal",q:"Which command lists files in a Unix-like terminal?",a:["ls"],h:"It is a two-letter command.",e:"`ls` lists directory contents." },
+      { c:"terminal",q:"Which command prints the current working directory?",a:["pwd"],h:"The letters stand for 'print working directory'.",e:"`pwd` prints the path of the current working directory." },
+      { c:"terminal",q:"Which command changes to another directory?",a:["cd"],h:"The letters stand for 'change directory'.",e:"Use `cd foldername` to change directories." },
+      { c:"terminal",q:"Which command creates a new directory?",a:["mkdir"],h:"Its name combines 'make' and 'directory'.",e:"`mkdir new-folder` creates a directory named `new-folder`." },
+      { c:"terminal",q:"Which command copies a file in Unix-like systems?",a:["cp"],h:"It is the first two letters of 'copy'.",e:"`cp source destination` copies a file." },
+      { c:"terminal",q:"Which command moves or renames a file in Unix-like systems?",a:["mv"],h:"It is short for 'move'.",e:"`mv old-name new-name` moves or renames a file." },
+      { c:"terminal",q:"Which command searches text using patterns in a file?",a:["grep"],h:"Its name comes from an old text-editor command.",e:"`grep` searches input for lines matching a pattern." },
+      { c:"terminal",q:"What does `git status` show?",a:["the state of the working tree","working tree status","repository status","changes in the working tree"],h:"It reports whether files are modified, staged, or untracked.",e:"`git status` summarizes the working tree and staging area." },
+      { c:"terminal",q:"Which Git command saves staged changes into a commit?",a:["git commit","commit"],h:"It creates a saved snapshot in the repository history.",e:"`git commit` records staged changes as a new commit." },
+      { c:"terminal",q:"Which command makes a new empty file on many Unix-like systems?",a:["touch"],h:"It is also what you do to a screen.",e:"`touch filename` creates an empty file if it does not exist." },
+      { c:"terminal",q:"What does `..` mean in a Unix-like file path?",a:["parent directory","the parent directory","one directory up","previous directory"],h:"It refers to the folder containing the current folder.",e:"`..` is the parent directory; `.` is the current directory." },
+      { c:"terminal",q:"Which command shows a manual page for another command?",a:["man"],h:"It is short for manual.",e:"`man command` opens the manual page for a command." },
+      { c:"terminal",q:"What does the pipe symbol `|` do in a shell?",a:["sends output to another command","pipes output to another command","connects commands","passes output as input"],h:"It connects the output of one command to the input of another.",e:"A pipe sends one command's standard output to another command's standard input." },
+      { c:"terminal",q:"Which command displays the first lines of a text file by default?",a:["head"],h:"It shows the top part.",e:"`head filename` displays the first 10 lines by default." },
+      { c:"terminal",q:"Which command-line tool commonly downloads a URL's content?",a:["curl"],h:"Its name suggests making a request to a URL.",e:"`curl` transfers data to or from a URL." },
+      { c:"terminal",q:"What does `sudo` commonly let a user do?",a:["run a command with elevated privileges","run a command as administrator","run a command as root","execute a command with admin privileges"],h:"It can run a command with more system permissions.",e:"`sudo` runs a command with elevated privileges when the user is authorized." },
+
+      { c:"computers",q:"What does CPU stand for?",a:["central processing unit"],h:"It is often called the computer's processor.",e:"CPU means Central Processing Unit." },
+      { c:"computers",q:"Which type of memory loses its contents when power is turned off: RAM or SSD?",a:["ram","random access memory"],h:"It is the computer's short-term working memory.",e:"RAM is volatile memory: its contents are lost when power is removed." },
+      { c:"computers",q:"What does USB stand for?",a:["universal serial bus"],h:"It is a common connector standard.",e:"USB means Universal Serial Bus." },
+      { c:"computers",q:"What is the main purpose of an operating system?",a:["manage hardware and software resources","manage computer resources","manage hardware and software","run and manage applications"],h:"It coordinates applications and the computer's hardware.",e:"An operating system manages hardware and software resources and provides services to applications." },
+      { c:"computers",q:"What does a GPU primarily accelerate?",a:["graphics","image and graphics processing","graphics processing","parallel computations"],h:"Its name includes the word 'graphics'.",e:"A GPU is designed to process graphics and can also accelerate other parallel workloads." },
+      { c:"computers",q:"What is a byte commonly made of?",a:["8 bits","eight bits"],h:"It is a group of eight binary digits.",e:"A byte is commonly defined as 8 bits." },
+      { c:"computers",q:"Which component stores files even when the computer is off: RAM or a hard drive?",a:["hard drive","ssd","storage","hard drive or ssd"],h:"It is persistent storage, not working memory.",e:"A hard drive or SSD keeps data without power; RAM does not." },
+      { c:"computers",q:"What does Wi-Fi let devices do?",a:["connect to a wireless network","connect wirelessly to a network","connect wirelessly","wireless networking"],h:"It connects devices without a network cable.",e:"Wi-Fi is a technology for wireless local-area network connections." },
+      { c:"computers",q:"What is a file extension such as `.jpg` used to indicate?",a:["file type","the file type","format","file format"],h:"It gives a clue about what kind of file it is.",e:"A file extension commonly indicates the file type or format." },
+      { c:"computers",q:"What does the shortcut Ctrl+C usually do?",a:["copy","copies","copy selected text"],h:"It duplicates selected content to the clipboard.",e:"Ctrl+C usually copies the current selection." },
+      { c:"computers",q:"What does a web browser do?",a:["displays web pages","opens and displays websites","browse the web","renders web pages"],h:"It lets you view and interact with websites.",e:"A web browser requests, interprets, and displays web content." },
+      { c:"computers",q:"What is the smallest unit of digital data called?",a:["bit"],h:"It is a binary digit.",e:"A bit is a binary digit, represented as 0 or 1." },
+      { c:"computers",q:"What does HDMI commonly carry between devices?",a:["audio and video","audio and video signals","video and audio"],h:"It sends picture and sound over one connection.",e:"HDMI carries digital video and audio between compatible devices." },
+
+      { c:"cs",q:"What is an algorithm?",a:["a step-by-step procedure for solving a problem","a set of steps to solve a problem","a procedure for solving a problem","a sequence of instructions"],h:"It is a precise set of steps.",e:"An algorithm is a finite, well-defined procedure for solving a problem or performing a task." },
+      { c:"cs",q:"Which search algorithm works by repeatedly halving a sorted search range?",a:["binary search"],h:"Its name refers to splitting something into two.",e:"Binary search repeatedly halves the range and requires sorted data." },
+      { c:"cs",q:"What does a variable store in a program?",a:["a value","data","a value that can change","information"],h:"It gives a name to data used by a program.",e:"A variable is a named storage location or binding for a value." },
+      { c:"cs",q:"What is a bug in software?",a:["an error","a mistake in a program","a software defect","an error in a program"],h:"It is something that makes the program behave incorrectly.",e:"A bug is a defect or error that causes unintended behavior." },
+      { c:"cs",q:"What does debugging mean?",a:["finding and fixing bugs","finding and fixing errors","identifying and fixing software bugs","troubleshooting code"],h:"It is the process programmers use when code is not behaving as expected.",e:"Debugging is the process of locating and correcting defects in software." },
+      { c:"cs",q:"In a queue data structure, which item is usually removed first?",a:["the first item","the oldest item","the item added first","fifo item"],h:"Think of people waiting in a line.",e:"A queue is typically FIFO: first in, first out." },
+      { c:"cs",q:"What does API stand for?",a:["application programming interface"],h:"It lets one program interact with another.",e:"API means Application Programming Interface." },
+      { c:"cs",q:"What does open-source software generally mean?",a:["its source code is available to inspect and use under a license","source code is available","the source code is publicly available","source code can be inspected"],h:"The source code is accessible, subject to its license.",e:"Open-source licenses grant rights to use, inspect, modify, and share source code according to their terms." },
+      { c:"cs",q:"What is a loop used for in programming?",a:["repeat instructions","repeat code","repeat a set of instructions","run code repeatedly"],h:"It avoids writing the same operation over and over.",e:"Loops repeat a block of code while a condition holds or for a set of items." },
+      { c:"cs",q:"What does a Boolean value represent?",a:["true or false","a true or false value","truth value"],h:"It has one of two logical states.",e:"A Boolean represents one of two truth values: true or false." },
+      { c:"cs",q:"What is version control used to track?",a:["changes to files over time","file changes","changes in a project","changes to source code"],h:"It helps people review and restore earlier work.",e:"Version control records changes so they can be reviewed, compared, and recovered." },
+      { c:"cs",q:"What does a compiler typically do?",a:["translates source code","translates source code into another form","converts source code","translates code"],h:"It turns code into a form a computer or another program can use.",e:"A compiler translates source code into machine code, bytecode, or another target form." },
+      { c:"cs",q:"What is the base of the binary number system?",a:["2","two"],h:"Binary uses two digits: 0 and 1.",e:"Binary is base 2." },
+      { c:"cs",q:"What does recursion mean in programming?",a:["a function calling itself","when a function calls itself","function calling itself"],h:"A function solves a problem by calling itself on a smaller case.",e:"Recursion is when a function calls itself, usually with a base case to stop." },
+
+      { c:"safety",q:"What is phishing?",a:["a scam that tricks people into revealing information","a fraudulent attempt to steal information","a scam email or message to steal information","tricking someone into sharing sensitive information"],h:"It often arrives as a fake email, text, or website.",e:"Phishing impersonates a trusted source to trick people into sharing information or taking unsafe actions." },
+      { c:"safety",q:"What makes a password stronger: using a unique password for each account or reusing one?",a:["using a unique password for each account","unique passwords","a unique password for each account","unique password"],h:"If one site is breached, you do not want the same key to unlock everything.",e:"Unique passwords limit the damage if one service is compromised. A password manager can help." },
+      { c:"safety",q:"What should you do with an unexpected link asking for your password?",a:["do not click it","avoid it","verify it through the official site","go to the official site directly","don't click it"],h:"Use a known official address instead of the message link.",e:"Do not enter credentials through a suspicious link. Visit the service directly or verify with its official support." },
+      { c:"safety",q:"What does HTTPS indicate about a web connection?",a:["the connection is encrypted","encrypted connection","it encrypts data in transit","secure encrypted connection"],h:"It protects data while it travels between your browser and the site.",e:"HTTPS encrypts the connection, but it does not guarantee that a site is trustworthy." },
+      { c:"safety",q:"Why should you install software updates?",a:["to fix security issues and bugs","fix security vulnerabilities","security fixes and bug fixes","to improve security"],h:"Updates often close weaknesses attackers could exploit.",e:"Updates often include security fixes, bug fixes, and improvements." },
+      { c:"safety",q:"Is it safe to share a one-time login code with someone who calls you unexpectedly?",a:["no","never","no, never","do not share it"],h:"A one-time code can let someone sign in as you.",e:"Never share a one-time login code. A legitimate support agent should not ask for it." },
+      { c:"safety",q:"What is multi-factor authentication?",a:["using two or more kinds of proof to sign in","an extra sign in verification","more than one authentication factor","a second way to verify identity"],h:"It adds another proof beyond just your password.",e:"MFA uses two or more factors, such as something you know and something you have." },
+      { c:"safety",q:"Before opening an email attachment you did not expect, what is safest?",a:["verify the sender and the attachment","check with the sender","confirm it is legitimate","verify it through another channel"],h:"A familiar name can be spoofed.",e:"Verify unexpected attachments with the sender through a separate, trusted channel." }
+    ];
+    const categoryById = Object.fromEntries(categories.map(item => [item.id, item]));
+    const selected = new Set(categories.map(item => item.id));
+    const state = { round: [], index: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, hinted: false, answered: false, requestedCount: 15 };
+    const storageKey = "codequest-progress-v1";
+    const $ = id => document.getElementById(id);
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const data = raw ? JSON.parse(raw) : {};
+        return {
+          best: Number.isFinite(data.best) ? data.best : 0,
+          played: Number.isFinite(data.played) ? data.played : 0,
+          correct: Number.isFinite(data.correct) ? data.correct : 0,
+          streak: Number.isFinite(data.streak) ? data.streak : 0,
+          history: Array.isArray(data.history) ? data.history.slice(0, 5) : []
+        };
+      } catch (error) {
+        console.warn("Could not load saved CodeQuest progress.", error);
+        return { best: 0, played: 0, correct: 0, streak: 0, history: [] };
+      }
+    }
+    let progress = loadProgress();
+    function saveProgress() {
+      try { localStorage.setItem(storageKey, JSON.stringify(progress)); }
+      catch (error) { console.warn("Could not save CodeQuest progress.", error); showToast("Progress could not be saved on this device."); }
+    }
+    function renderCategories() {
+      const grid = $("categoryGrid");
+      grid.innerHTML = "";
+      categories.forEach(category => {
+        const count = questions.filter(item => item.c === category.id).length;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `category${selected.has(category.id) ? " selected" : ""}`;
+        button.setAttribute("aria-pressed", String(selected.has(category.id)));
+        button.innerHTML = `<span class="cat-icon" aria-hidden="true">${category.icon}</span><span><span class="cat-name">${escapeHtml(category.label)}</span><span class="cat-count">${count} questions</span></span>`;
+        button.addEventListener("click", () => {
+          if (selected.has(category.id)) {
+            if (selected.size === 1) { showToast("Choose at least one topic."); return; }
+            selected.delete(category.id);
+          } else selected.add(category.id);
+          renderCategories();
+        });
+        grid.appendChild(button);
+      });
+      const pool = questions.filter(item => selected.has(item.c)).length;
+      $("questionPoolCount").textContent = `${pool} questions`;
+      $("startButton").disabled = pool === 0;
+    }
+    function renderProgress() {
+      $("statBest").textContent = progress.best.toLocaleString();
+      $("statPlayed").textContent = progress.played.toLocaleString();
+      $("statCorrect").textContent = progress.correct.toLocaleString();
+      $("statStreak").textContent = progress.streak.toLocaleString();
+      const host = $("historyContent");
+      if (!progress.history.length) {
+        host.innerHTML = '<p class="history-empty">Your rounds will show up here. Ready when you are?</p>';
+        $("clearHistory").hidden = true;
+      } else {
+        $("clearHistory").hidden = false;
+        host.innerHTML = `<ul class="history-list">${progress.history.map(row => `<li><span>${escapeHtml(row.label)} · ${row.correct}/${row.total}</span><span>${Number(row.score).toLocaleString()} pts</span></li>`).join("")}</ul>`;
+      }
+    }
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === name));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function shuffle(items) {
+      const list = [...items];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+    function startRound() {
+      const pool = questions.filter(item => selected.has(item.c));
+      if (!pool.length) return;
+      state.round = shuffle(pool).slice(0, Math.min(state.requestedCount, pool.length));
+      state.index = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.correct = 0;
+      state.hinted = false;
+      state.answered = false;
+      showView("playView");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      const item = state.round[state.index];
+      const meta = categoryById[item.c];
+      $("questionIcon").textContent = meta.icon;
+      $("questionCategory").textContent = meta.label;
+      $("questionNumber").textContent = `QUESTION ${String(state.index + 1).padStart(2, "0")}`;
+      $("questionText").textContent = item.q;
+      $("answerInput").value = "";
+      $("answerInput").disabled = false;
+      $("submitButton").disabled = false;
+      $("submitButton").textContent = "Check answer";
+      $("hintText").textContent = "";
+      $("hintButton").disabled = false;
+      $("hintButton").innerHTML = "💡 Reveal a hint <span>(half points)</span>";
+      $("skipButton").disabled = false;
+      $("feedback").className = "feedback";
+      $("feedback").innerHTML = "";
+      $("nextRow").hidden = true;
+      $("liveScore").textContent = state.score.toLocaleString();
+      $("liveStreak").textContent = state.streak;
+      $("progressLabel").textContent = `${state.index + 1} / ${state.round.length}`;
+      const percent = state.index / state.round.length * 100;
+      $("progressBar").style.width = `${percent}%`;
+      $("progressTrack").setAttribute("aria-valuemax", String(state.round.length));
+      $("progressTrack").setAttribute("aria-valuenow", String(state.index));
+      state.hinted = false;
+      state.answered = false;
+      $("answerInput").focus({ preventScroll: true });
+    }
+    function normalize(text) {
+      const normalized = text.toLocaleLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’]/g, "").replace(/[^a-z0-9+#.]+/g, " ").replace(/\s+/g, " ").trim();
+      return normalized || (text.trim() ? text.trim().toLocaleLowerCase().replace(/\s+/g, "") : "");
+    }
+    function editDistance(a, b) {
+      if (Math.abs(a.length - b.length) > 2) return 99;
+      let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= b.length; j++) {
+          current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        previous = current;
+      }
+      return previous[b.length];
+    }
+    function matchesAnswer(input, accepted) {
+      const guess = normalize(input);
+      if (!guess) return false;
+      return accepted.some(answer => {
+        const target = normalize(answer);
+        if (guess === target) return true;
+        // Fuzzy matching is deliberately limited to short answers; long explanations need an exact accepted phrase.
+        return target.length >= 3 && target.length <= 20 && guess.length >= 3 && guess.length <= 20 &&
+          editDistance(guess, target) <= (target.length <= 5 ? 1 : 2);
+      });
+    }
+    function submitAnswer(event) {
+      event.preventDefault();
+      if (state.answered) return;
+      const item = state.round[state.index];
+      const guess = $("answerInput").value.trim();
+      if (!guess) { $("answerInput").focus(); showToast("Type an answer first."); return; }
+      state.answered = true;
+      const correct = matchesAnswer(guess, item.a);
+      const feedback = $("feedback");
+      let title, detail;
+      if (correct) {
+        state.streak++;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.correct++;
+        const base = state.hinted ? 50 : 100;
+        const bonus = Math.min((state.streak - 1) * 25, 100);
+        const earned = state.hinted ? Math.floor((100 + bonus) / 2) : 100 + bonus;
+        state.score += earned;
+        const normalizedGuess = normalize(guess);
+        const exact = item.a.some(answer => normalize(answer) === normalizedGuess);
+        title = `Correct! +${earned} points${state.streak > 1 && !state.hinted ? ` · ${state.streak} in a row` : ""}`;
+        if (!exact) {
+          $("answerInput").value = item.a[0];
+          detail = `Autocorrected “${guess}” to “${item.a[0]}”.`;
+        } else detail = "Nice answer.";
+      } else {
+        state.streak = 0;
+        title = "Not quite this time";
+        detail = `The answer is ${item.a[0]}.`;
+      }
+      feedback.className = `feedback show${correct ? "" : " incorrect"}`;
+      feedback.innerHTML = `<div class="feedback-title">${escapeHtml(title)}</div><div class="feedback-detail">${escapeHtml(detail)}</div><div class="feedback-explanation">${escapeHtml(item.e)}</div>`;
+      $("answerInput").disabled = true;
+      $("submitButton").disabled = true;
+      $("liveScore").textContent = state.score.toLocaleString();
+      $("liveStreak").textContent = state.streak;
+      $("progressBar").style.width = `${(state.index + 1) / state.round.length * 100}%`;
+      $("progressTrack").setAttribute("aria-valuenow", String(state.index + 1));
+      $("nextRow").hidden = false;
+      $("nextButton").textContent = state.index === state.round.length - 1 ? "See my results →" : "Next question →";
+      $("skipButton").disabled = true;
+      $("nextButton").focus({ preventScroll: true });
+    }
+    function skipQuestion() {
+      if (state.answered) return;
+      state.answered = true;
+      state.streak = 0;
+      const item = state.round[state.index];
+      const feedback = $("feedback");
+      feedback.className = "feedback show incorrect";
+      feedback.innerHTML = `<div class="feedback-title">Question skipped · 0 points</div><div class="feedback-detail">The answer is ${escapeHtml(item.a[0])}.</div><div class="feedback-explanation">${escapeHtml(item.e)}</div>`;
+      $("answerInput").disabled = true;
+      $("submitButton").disabled = true;
+      $("liveStreak").textContent = state.streak;
+      $("progressBar").style.width = `${(state.index + 1) / state.round.length * 100}%`;
+      $("progressTrack").setAttribute("aria-valuenow", String(state.index + 1));
+      $("nextRow").hidden = false;
+      $("nextButton").textContent = state.index === state.round.length - 1 ? "See my results →" : "Next question →";
+      $("skipButton").disabled = true;
+    }
+    function advance() {
+      state.index++;
+      if (state.index >= state.round.length) finishRound();
+      else renderQuestion();
+    }
+    function finishRound() {
+      const oldBest = progress.best;
+      progress.best = Math.max(progress.best, state.score);
+      progress.played++;
+      progress.correct += state.correct;
+      progress.streak = Math.max(progress.streak, state.bestStreak);
+      const labels = [...new Set(state.round.map(item => categoryById[item.c].label))];
+      const label = labels.length === 1 ? labels[0] : "Mixed topics";
+      progress.history.unshift({ label, correct: state.correct, total: state.round.length, score: state.score });
+      progress.history = progress.history.slice(0, 5);
+      saveProgress();
+      renderProgress();
+      $("finalScore").textContent = state.score.toLocaleString();
+      $("completeTitle").textContent = state.correct === state.round.length ? "Perfect round!" : state.correct >= state.round.length * .7 ? "Brilliant work!" : "Nice work!";
+      $("completeIcon").textContent = state.correct === state.round.length ? "🏆" : state.correct >= state.round.length * .7 ? "✨" : "🎯";
+      $("completeText").textContent = `You got ${state.correct} of ${state.round.length} right${state.bestStreak > 1 ? ` and built a ${state.bestStreak}-answer streak` : ""}.${state.score > oldBest ? " That's your new best score!" : ""}`;
+      showView("completeView");
+    }
+    let toastTimeout;
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+    $("startButton").addEventListener("click", startRound);
+    $("answerForm").addEventListener("submit", submitAnswer);
+    $("nextButton").addEventListener("click", advance);
+    $("hintButton").addEventListener("click", () => {
+      if (state.answered || state.hinted) return;
+      state.hinted = true;
+      $("hintText").textContent = state.round[state.index].h;
+      $("hintButton").disabled = true;
+      $("hintButton").textContent = "💡 Hint revealed";
+    });
+    $("skipButton").addEventListener("click", skipQuestion);
+    $("quitButton").addEventListener("click", () => {
+      if (state.answered || confirm("Exit this round? Your current score won't be saved.")) showView("homeView");
+    });
+    $("playAgainButton").addEventListener("click", startRound);
+    $("homeButton").addEventListener("click", () => showView("homeView"));
+    document.querySelectorAll(".count-option").forEach(button => button.addEventListener("click", () => {
+      state.requestedCount = Number(button.dataset.count);
+      document.querySelectorAll(".count-option").forEach(option => {
+        const active = option === button;
+        option.classList.toggle("active", active);
+        option.setAttribute("aria-pressed", String(active));
+      });
+    }));
+    $("clearHistory").addEventListener("click", () => {
+      progress.history = [];
+      saveProgress();
+      renderProgress();
+      showToast("Recent rounds cleared.");
+    });
+    $("howButton").addEventListener("click", () => showToast("Type an answer and press Enter. Spelling is forgiving; hints halve points. Keep your streak for bonus points."));
+    $("answerInput").addEventListener("keydown", event => {
+      if (event.key === "Escape" && !state.answered) skipQuestion();
+    });
+    renderCategories();
+    renderProgress();
+  </script>
+</body>
+</html>
