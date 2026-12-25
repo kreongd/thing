@@ -9,7 +9,3 @@
   - Earlier coding quiz prototype
 
 Open `index.html` for the newest version. The older prototype remains available at `previous-version/index.html`.
-
-## Other preserved repository file
-
-- [`Obsidian_Winter.gdlvl`](Obsidian_Winter.gdlvl) — original repository file restored unchanged
